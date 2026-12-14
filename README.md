@@ -8,6 +8,24 @@ A Kickstarter-style crowdfunding web app for creative projects and business idea
 
 Global crowdfunding platforms are expensive, don't support local payment methods, and show backers little about how funds are used. This app gives people in Kenya a simple, trustworthy way to launch and support campaigns, paid for with M-Pesa.
 
+
+# Team structure
+
+| Feature | Backend | Frontend | Initial owner from project brief |
+|---|---|---|---|
+| Authentication | `backend/features/auth/` | `frontend/src/features/auth/` | Brovince |
+| Projects page | `backend/features/projects/` | `frontend/src/features/projects/` | Steve |
+| Project detail page | `backend/features/project_detail/` | `frontend/src/features/project_detail/` | John Paul |
+| Profile page | `backend/features/profile/` | `frontend/src/features/profile/` | Joseph |
+| Payments page | `backend/features/payments/` | `frontend/src/features/payments/` | Eugene |
+
+Each developer owns their feature folder. The central route registries are shared integration points: `backend/routes/urls.py` and `frontend/src/routes/AppRoutes.jsx`. Avoid changing another feature's files; coordinate shared-interface changes.
+
+
+# Frontend
+Run `npm install` then `npm run dev`. `src/pages/HomePage.jsx` is the feature hub, `src/routes/AppRoutes.jsx` is the shared route integration point, and `src/features/` contains empty feature pages and local component/service/hook folders.
+
+
 ## Features
 
 **Public (no account needed)**
