@@ -7,11 +7,23 @@ import mockProjects from "../data/mockProjects";
 
 function ProjectsPage() {
     const [searchQuery, setSearchQuery] = useState("");
-
+    const [submittedQuery, setSubmittedQuery] = useState("");
+    
+    // Handle search submission
     const handleSearch = (event) => {
         event.preventDefault();
-        console.log(searchQuery);
+        setSubmittedQuery(searchQuery.trim());
     };
+    
+    // Search projects by name or description
+    const filteredProjects = mockProjects.filter((project) => {
+        const query = submittedQuery.toLowerCase();
+
+        return (
+            project.name.toLowerCase().includes(query) ||
+            project.description.toLowerCase().includes(query)
+        );
+    });
 
     return (
         <div className="min-h-screen bg-[#F8F8F6]">
@@ -59,17 +71,26 @@ function ProjectsPage() {
                     </h2>
 
                     {/* Project grid */}
-                    <div className="grid grid-cols-1 sm:grid-cols-2
-                        lg:grid-cols-3 gap-4 mt-3">
+                    {filteredProjects.length > 0 ? (
+                        <div className="grid grid-cols-1 sm:grid-cols-2
+                            lg:grid-cols-3 gap-4 mt-3">
 
-                            {mockProjects.map((project) => (
+                            {filteredProjects.map((project) => (
                                 <ProjectCard
                                     key={project.id}
                                     project={project}
                                 />
                             ))}
 
-                    </div>
+                        </div>
+                    ) : (
+                        <div className="py-12 text-center">
+                            <p className="text-sm text-gray-500">
+                                No projects found
+                            </p>
+                        </div>
+                    )} 
+                    
                 </section>
 
             </main>
