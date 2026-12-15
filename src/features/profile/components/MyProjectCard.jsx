@@ -1,5 +1,5 @@
 import ProjectImage from "./ProjectImage";
-import { daysLeftLabel, formatKES, progressPercent } from "../utils";
+import { daysLeftLabel, formatKES } from "../utils";
 
 function MyProjectCard({ project, onEdit, onPostUpdate }) {
   const completed = project.status === "Completed";
@@ -11,13 +11,6 @@ function MyProjectCard({ project, onEdit, onPostUpdate }) {
         <div className="flex items-start justify-between gap-3">
           <h3 className="project-card__title">{project.title}</h3>
           <span className="badge">{project.status}</span>
-        </div>
-
-        <div className="progress-track">
-          <div
-            className="progress-fill"
-            style={{ width: `${progressPercent(project.raised, project.goal)}%` }}
-          />
         </div>
 
         <p className="profile-muted">

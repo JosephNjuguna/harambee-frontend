@@ -2,11 +2,6 @@ export function formatKES(amount) {
   return `KES ${Number(amount || 0).toLocaleString("en-KE")}`;
 }
 
-// export function progressPercent(raised, goal) {
-//   if (!goal) return 0;
-//   return Math.min(100, Math.round((raised / goal) * 100));
-// }
-
 export function daysLeft(deadline) {
   if (!deadline) return null;
   const ms = new Date(deadline).getTime() - Date.now();
