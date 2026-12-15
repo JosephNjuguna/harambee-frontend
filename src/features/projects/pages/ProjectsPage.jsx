@@ -2,6 +2,8 @@ import { useState } from "react";
 import Button from "../../../components/Button";
 import Input from "../../../components/Input";
 import Navbar from "../../../components/Navbar";
+import ProjectCard from "../../../components/ProjectCard";
+import mockProjects from "../data/mockProjects";
 
 function ProjectsPage() {
     const [searchQuery, setSearchQuery] = useState("");
@@ -16,7 +18,7 @@ function ProjectsPage() {
 
             {/* Navigation bar */}
             <Navbar />
-            
+
             <main className="max-w-6xl mx-auto px-6 py-8">
 
                 {/* Heading */}
@@ -50,9 +52,25 @@ function ProjectsPage() {
                 </form>
 
                 {/* Projects heading */}
-                <h2 className="mt-5 text-lg font-semibold text-[#202622]">
-                    All projects
-                </h2>
+                <section className="mt-5">
+
+                    <h2 className="text-lg font-semibold text-[#202622]">
+                        All projects
+                    </h2>
+
+                    {/* Project grid */}
+                    <div className="grid grid-cols-1 sm:grid-cols-2
+                        lg:grid-cols-3 gap-4 mt-3">
+
+                            {mockProjects.map((project) => (
+                                <ProjectCard
+                                    key={project.id}
+                                    project={project}
+                                />
+                            ))}
+
+                    </div>
+                </section>
 
             </main>
         </div>
