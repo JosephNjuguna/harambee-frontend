@@ -1,6 +1,7 @@
 import { useState } from "react";
 import Button from "../../../components/Button";
 import Input from "../../../components/Input";
+import Navbar from "../../../components/Navbar";
 
 function ProjectsPage() {
     const [searchQuery, setSearchQuery] = useState("");
@@ -11,8 +12,12 @@ function ProjectsPage() {
     };
 
     return (
-        <main className="min-h-screen bg-[#F8F8F6]">
-            <div className="max-w-6xl mx-auto px-6 py-8">
+        <div className="min-h-screen bg-[#F8F8F6]">
+
+            {/* Navigation bar */}
+            <Navbar />
+            
+            <main className="max-w-6xl mx-auto px-6 py-8">
 
                 {/* Heading */}
                 <h1 className="text-3xl md:text-4xl font-bold text-[#202622] max-w-lg">
@@ -49,8 +54,8 @@ function ProjectsPage() {
                     All projects
                 </h2>
 
-            </div>
-        </main>
+            </main>
+        </div>
     );
 }
 
