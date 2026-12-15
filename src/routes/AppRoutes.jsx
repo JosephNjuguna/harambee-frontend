@@ -1,15 +1,104 @@
-import { Route, Routes } from "react-router-dom";
+import { Component, lazy, Suspense } from "react";
+import { Link, Route, Routes } from "react-router-dom";
 import HomePage from "../pages/HomePage.jsx";
-import { AuthPage } from "../features/auth";
 import ProtectedRoute from "../components/ProtectedRoute.jsx";
-function FeaturePlaceholder(){return <main style={{padding:32}}><h1>Feature workspace</h1><p>This is a placeholder. The feature developer will connect their page here.</p></main>}
-export default function AppRoutes(){return <Routes>
-  <Route path="/" element={<HomePage/>}/>
-  {/* Import each completed feature page and connect it with an exact Route here. */}
-  <Route path="/auth" element={<AuthPage/>}/>
-  <Route path="/projects/*" element={<FeaturePlaceholder/>}/>
-  <Route path="/project-detail/*" element={<FeaturePlaceholder/>}/>
-  <Route path="/profile/*" element={<ProtectedRoute><FeaturePlaceholder/></ProtectedRoute>}/>
-  <Route path="/payments/*" element={<ProtectedRoute><FeaturePlaceholder/></ProtectedRoute>}/>
-  <Route path="*" element={<HomePage/>}/>
-</Routes>}
+
+const AuthPage = lazy(() => import("../features/auth/pages/AuthPage.jsx"));
+const ProjectsPage = lazy(
+  () => import("../features/projects/pages/ProjectsPage.jsx"),
+);
+const ProjectDetailPage = lazy(
+  () => import("../features/project_detail/pages/ProjectDetailPage.jsx"),
+);
+const ProfilePage = lazy(
+  () => import("../features/profile/pages/ProfilePage.jsx"),
+);
+const PaymentsPage = lazy(
+  () => import("../features/payments/pages/PaymentsPage.jsx"),
+);
+
+// If a feature page is empty or crashes, show a message here instead of a blank app.
+class PageGuard extends Component {
+  state = { error: null };
+  static getDerivedStateFromError(error) {
+    return { error };
+  }
+  render() {
+    if (this.state.error) {
+      return (
+        <main style={{ padding: 32, fontFamily: "Arial,sans-serif" }}>
+          <Link to="/">← Back home</Link>
+          <h2>This page has an error</h2>
+          <p>Check that the file has a default export and no code errors.</p>
+          <pre style={{ color: "crimson", whiteSpace: "pre-wrap" }}>
+            {String(this.state.error)}
+          </pre>
+        </main>
+      );
+    }
+    return this.props.children;
+  }
+}
+
+function Page({ children }) {
+  return (
+    <PageGuard>
+      <Suspense fallback={<p style={{ padding: 32 }}>Loading...</p>}>
+        {children}
+      </Suspense>
+    </PageGuard>
+  );
+}
+
+export default function AppRoutes() {
+  return (
+    <Routes>
+      <Route path="/" element={<HomePage />} />
+      <Route
+        path="/auth/*"
+        element={
+          <Page>
+            <AuthPage />
+          </Page>
+        }
+      />
+      <Route
+        path="/projects/*"
+        element={
+          <Page>
+            <ProjectsPage />
+          </Page>
+        }
+      />
+      <Route
+        path="/project-detail/*"
+        element={
+          <Page>
+            <ProjectDetailPage />
+          </Page>
+        }
+      />
+      <Route
+        path="/profile/*"
+        element={
+          <ProtectedRoute>
+            <Page>
+              <ProfilePage />
+            </Page>
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/payments/*"
+        element={
+          <ProtectedRoute>
+            <Page>
+              <PaymentsPage />
+            </Page>
+          </ProtectedRoute>
+        }
+      />
+      <Route path="*" element={<HomePage />} />
+    </Routes>
+  );
+}
