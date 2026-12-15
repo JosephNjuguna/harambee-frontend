@@ -81,11 +81,11 @@ export default function AppRoutes() {
       <Route
         path="/profile/*"
         element={
-          <ProtectedRoute>
+          // <ProtectedRoute>
             <Page>
               <ProfilePage />
             </Page>
-          </ProtectedRoute>
+          // </ProtectedRoute>
         }
       />
       <Route
