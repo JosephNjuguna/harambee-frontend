@@ -3,11 +3,18 @@ import Button from "../../../components/Button";
 import Input from "../../../components/Input";
 import Navbar from "../../../components/Navbar";
 import ProjectCard from "../../../components/ProjectCard";
-import mockProjects from "../data/mockProjects";
+
+import LoadingState from "../components/LoadingState";
+import EmptyState from "../components/EmptyState";
+import ErrorState from "../components/ErrorState";
+
+import useProjects from "../hooks/useProjects";
 
 function ProjectsPage() {
     const [searchQuery, setSearchQuery] = useState("");
     const [submittedQuery, setSubmittedQuery] = useState("");
+
+    const { projects, loading, error } = useProjects();
     
     // Handle search submission
     const handleSearch = (event) => {
@@ -16,7 +23,7 @@ function ProjectsPage() {
     };
     
     // Search projects by name or description
-    const filteredProjects = mockProjects.filter((project) => {
+    const filteredProjects = projects.filter((project) => {
         const query = submittedQuery.toLowerCase();
 
         return (
@@ -70,8 +77,20 @@ function ProjectsPage() {
                         All projects
                     </h2>
 
-                    {/* Project grid */}
-                    {filteredProjects.length > 0 ? (
+                    {/* Loading state */}
+                    {loading ? (
+                        <LoadingState />
+
+                    /* Error state */
+                    ) : error ? (
+                        <ErrorState message={error} />
+
+                    /* Empty state */
+                    ) : filteredProjects.length === 0 ? (
+                        <EmptyState />
+
+                    /* Success state */
+                    ) : (
                         <div className="grid grid-cols-1 sm:grid-cols-2
                             lg:grid-cols-3 gap-4 mt-3">
 
@@ -83,13 +102,7 @@ function ProjectsPage() {
                             ))}
 
                         </div>
-                    ) : (
-                        <div className="py-12 text-center">
-                            <p className="text-sm text-gray-500">
-                                No projects found
-                            </p>
-                        </div>
-                    )} 
+                    )}
                     
                 </section>
 
