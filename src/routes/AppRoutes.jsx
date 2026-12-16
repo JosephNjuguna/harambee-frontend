@@ -61,7 +61,7 @@ export default function AppRoutes() {
         }
       />
       <Route
-        path="/projects"
+        path="/projects/*"
         element={
           <Page>
             <ProjectsPage />
@@ -79,9 +79,11 @@ export default function AppRoutes() {
       <Route
         path="/profile/*"
         element={
-          <Page>
-            <ProfilePage />
-          </Page>
+          <ProtectedRoute>
+            <Page>
+              <ProfilePage />
+            </Page>
+          </ProtectedRoute>
         }
       />
       <Route
