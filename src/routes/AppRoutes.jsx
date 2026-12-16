@@ -42,7 +42,14 @@ export default function AppRoutes() {
     <Routes>
       <Route path="/" element={<HomePage />} />
       <Route path="/auth/*" element={<Page><AuthPage /></Page>} />
-      <Route path="/projects" element={<ProjectsPage />} />
+      <Route 
+          path="/projects" 
+          element={
+            <Page>
+              <ProjectsPage />
+            </Page>
+          }
+      />
       <Route path="/project-detail/*" element={<Page><ProjectDetailPage /></Page>} />
       <Route path="/profile/*" element={<Page><ProfilePage /></Page>} />
       <Route path="/payments/*" element={<Page><PaymentsPage /></Page>} />

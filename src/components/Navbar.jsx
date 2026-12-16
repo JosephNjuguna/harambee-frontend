@@ -1,7 +1,16 @@
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import Button from "./Button";
+import { useAuth } from "../context/AuthContext";
 
-function Navbar({ user = null, logout }) {
+function Navbar() {
+    const { isAuthenticated } = useAuth();
+    const navigate = useNavigate();
+
+    function handleLogout() {
+        logout();
+        navigate("/projects", { replace: true});
+    }
+
     return (
         <nav className="bg-white border-b border-gray-100">
             <div className="max-w-7xl mx-auto px-4 sm:px-8 py-3 flex items-center justify-between gap-3">
@@ -24,7 +33,7 @@ function Navbar({ user = null, logout }) {
                         Projects
                     </Link>
 
-                    {user ? (
+                    {isAuthenticated ? (
                         <>
                             <Link
                                 to="/profile"
@@ -35,7 +44,7 @@ function Navbar({ user = null, logout }) {
 
                             <Button
                                 variant="primary"
-                                onClick={logout}
+                                onClick={handleLogout}
                             >
                                 Log Out
                             </Button>
@@ -43,14 +52,14 @@ function Navbar({ user = null, logout }) {
                     ) : (
                         <>
                             <Link
-                                to="/auth/login"
-                                className="text-[#202622] hover:text-[#10765D]"
+                                to="/auth?mode=signin&redirect=/projects"
+                                className="text-sm font-medium text-[#202622] hover:text-[#10765D]"
                             >
                                 Sign in
                             </Link>
 
                             <Link
-                                to="/auth/register"
+                                to="/auth?mode=signup&redirect=/projects"
                                 className="bg-[#10765D] text-white px-4 py-2 rounded-md text-sm font-medium hover:bg-[#0B5C49] transition-colors"
                             >
                                 Sign up
