@@ -2,8 +2,6 @@
 
 A Kickstarter-style crowdfunding web app for creative projects and business ideas. Creators post a project with a goal amount and a deadline. Backers browse projects, comment, and pledge using **M-Pesa**.
 
-> School project. Replace "Harambee" with the final app name.
-
 ## Why this exists
 
 Global crowdfunding platforms are expensive, don't support local payment methods, and show backers little about how funds are used. This app gives people in Kenya a simple, trustworthy way to launch and support campaigns, paid for with M-Pesa.
