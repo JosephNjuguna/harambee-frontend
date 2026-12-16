@@ -2,6 +2,7 @@ import { Component, lazy, Suspense } from "react";
 import { Link, Route, Routes } from "react-router-dom";
 import HomePage from "../pages/HomePage.jsx";
 import ProtectedRoute from "../components/ProtectedRoute.jsx";
+import { PaymentPage } from "../features/payments";
 
 const AuthPage = lazy(() => import("../features/auth/pages/AuthPage.jsx"));
 const ProjectsPage = lazy(
@@ -13,11 +14,8 @@ const ProjectDetailPage = lazy(
 const ProfilePage = lazy(
   () => import("../features/profile/pages/ProfilePage.jsx"),
 );
-const PaymentsPage = lazy(
-  () => import("../features/payments/pages/PaymentsPage.jsx"),
-);
 
-// If a feature page is empty or crashes, show a message here instead of a blank app.
+// If a feature page is empty or crashes, show a message here instead of a blank app
 class PageGuard extends Component {
   state = { error: null };
   static getDerivedStateFromError(error) {
@@ -81,11 +79,9 @@ export default function AppRoutes() {
       <Route
         path="/profile/*"
         element={
-          // <ProtectedRoute>
-            <Page>
-              <ProfilePage />
-            </Page>
-          // </ProtectedRoute>
+          <Page>
+            <ProfilePage />
+          </Page>
         }
       />
       <Route
@@ -93,7 +89,7 @@ export default function AppRoutes() {
         element={
           <ProtectedRoute>
             <Page>
-              <PaymentsPage />
+              <PaymentPage />
             </Page>
           </ProtectedRoute>
         }
