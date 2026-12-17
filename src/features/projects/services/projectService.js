@@ -1,5 +1,14 @@
-import mockProjects from "../data/mockProjects.js";
+import { apiFetch } from "../../../lib/api";
 
 export async function getProjects() {
-    return mockProjects;
+    const projects = await apiFetch("/api/projects/", {
+        method: "GET",
+        skipAuthRedirect: true,
+    });
+
+    if (!Array.isArray(projects)) {
+        throw new Error("Invalid projects response.");
+    }
+
+    return projects;
 }
