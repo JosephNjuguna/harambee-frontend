@@ -1,14 +1,22 @@
+
 export function getDaysLeft(deadline) {
-    const currentDate = new Date();
+    if (!deadline) {
+        return 0;
+    }
+
     const deadlineDate = new Date(deadline);
 
-    const difference = deadlineDate.getTime() - currentDate.getTime();
+    if (Number.isNaN(deadlineDate.getTime())) {
+        return 0;
+    }
 
-    const millisecondsPerDay = 1000 * 60 * 60 * 24;
+    const today = new Date();
 
-    const daysLeft = Math.ceil(difference / millisecondsPerDay);
+    const difference = deadlineDate.getTime() - today.getTime();
 
-    return Math.max(0, daysLeft);
+    const days = Math.ceil(difference / (1000 * 60 * 60 * 24));
+
+    return Math.max(0, days);
 }
 
 export function getProgressPercent(amountRaised, goalAmount) {
