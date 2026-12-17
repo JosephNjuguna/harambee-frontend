@@ -6,7 +6,10 @@ import WaitingStep from "../components/WaitingStep";
 import SuccessStep from "../components/SuccessStep";
 import FailedStep from "../components/FailedStep";
 import { usePledgePolling } from "../hooks/usePledgePolling";
-import { initiatePledge, normalizeKenyanPhone } from "../services/paymentService";
+import {
+  initiatePledge,
+  normalizeKenyanPhone,
+} from "../services/paymentService";
 import "../payments.css";
 
 export default function PaymentPage() {
@@ -17,21 +20,26 @@ export default function PaymentPage() {
   const routeState = location.state || {};
   const project = {
     id: routeState.projectId || searchParams.get("projectId") || "1",
-    title: routeState.projectTitle || searchParams.get("title") || "Community Library Van",
+    title:
+      routeState.projectTitle ||
+      searchParams.get("title") ||
+      "Community Library Van",
     image: routeState.projectImage || searchParams.get("image") || "",
   };
-  const amount = Number(routeState.amount || searchParams.get("amount") || 1000);
+  const amount = Number(
+    routeState.amount || searchParams.get("amount") || 1000,
+  );
 
   const [step, setStep] = useState("form");
-  const [phoneInput, setPhoneInput] = useState("+254 712 345 678");
-  const [normalizedPhone, setNormalizedPhone] = useState("+254712345678");
-  const [reference, setReference] = useState("HRB-0042");
+  const [phoneInput, setPhoneInput] = useState("");
+  const [normalizedPhone, setNormalizedPhone] = useState("");
+  const [reference, setReference] = useState("");
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [isSimulated, setIsSimulated] = useState(false);
 
   const { formattedTime } = usePledgePolling({
-    active: step === "waiting",
+    active: step === "waiting" && !isSimulated,
     reference,
     isSimulated,
     onSuccess: (data) => {
@@ -49,7 +57,9 @@ export default function PaymentPage() {
 
     const validPhone = normalizeKenyanPhone(phoneInput);
     if (!validPhone) {
-      setError("Enter a valid Kenyan M-Pesa number (e.g. +254 712 345 678 or 0712 345 678).");
+      setError(
+        "Enter a valid Kenyan M-Pesa number (e.g. +254 712 345 678 or 0712 345 678).",
+      );
       return;
     }
 
@@ -62,16 +72,29 @@ export default function PaymentPage() {
         amount,
         phone: validPhone,
       });
-      setReference(data.reference || "HRB-0042");
+
+      if (data?.mpesa_dispatched === false) {
+        setError(
+          data.reason ||
+            data.message ||
+            "M-Pesa prompt could not be sent. Please try again.",
+        );
+        return;
+      }
+
+      setReference(data?.reference || "");
       setIsSimulated(false);
       setStep("waiting");
     } catch (err) {
-      if (err instanceof TypeError || /Failed to fetch|NetworkError/i.test(err.message)) {
+      if (
+        err instanceof TypeError ||
+        /Failed to fetch|NetworkError/i.test(err?.message || "")
+      ) {
         setReference("HRB-0042");
         setIsSimulated(true);
         setStep("waiting");
       } else {
-        setError(err.message);
+        setError(err?.message || "Failed to initiate M-Pesa payment.");
       }
     } finally {
       setSubmitting(false);
