@@ -8,6 +8,17 @@ export const API_URL = (
 const TOKEN_KEY = "token";
 const getToken = () => localStorage.getItem(TOKEN_KEY);
 
+// ===== TEST-AUTH START (delete this whole block when bearer tokens work) =====
+const TEST_EMAIL_KEY = "testEmail";
+const DEFAULT_TEST_EMAIL = import.meta.env.VITE_TEST_EMAIL || "amina.wanjiru@example.com";
+const getTestHeaders = () => {
+  if (isProd) return {};
+  const email = localStorage.getItem(TEST_EMAIL_KEY) || DEFAULT_TEST_EMAIL;
+  const name = localStorage.getItem("testName");
+  return { "X-User-Email": email, ...(name ? { "X-User-Name": name } : {}) };
+};
+// ===== TEST-AUTH END =====
+
 export async function apiRequest(path, { method = "GET", body } = {}) {
   const token = getToken();
   const res = await fetch(`${API_URL}${path}`, {
@@ -15,21 +26,23 @@ export async function apiRequest(path, { method = "GET", body } = {}) {
     headers: {
       "Content-Type": "application/json",
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      ...getTestHeaders(), // TEST-AUTH (delete this line)
     },
     body: body ? JSON.stringify(body) : undefined,
   });
-  console.log(API_URL);
   let data = null;
   try {
     data = await res.json();
   } catch {
-    /* empty response for now since no backend */
+    alert("error requesting from api")
   }
   if (!res.ok) {
     const message =
       (data && (data.detail || data.error || data.message)) ||
       `Request failed (${res.status})`;
-    throw new Error(message);
+    const err = new Error(message);
+    err.errors = data?.errors; 
+    throw err;
   }
   return data;
 }

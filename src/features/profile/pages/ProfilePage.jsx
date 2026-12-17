@@ -8,14 +8,15 @@ import MyProjectCard from "../components/MyProjectCard";
 import CreateProjectForm from "../components/CreateProjectForm";
 import useProfileProjects from "../hooks/useProfileProjects";
 
-function ProfilePage({ user, onLogout, onEditProject, onPostUpdate }) {
+function ProfilePage({ user, onLogout }) {
   const [tab, setTab] = useState("pledged");
-  const { projects, loading, error } = useProfileProjects(tab);
+  const { projects, profile, loading, error } = useProfileProjects(tab);
+  const headerUser = { ...user, ...(profile || {}) };
 
   return (
     <div className="profile">
       <div className="profile-container space-y-8 pt-8">
-        <ProfileHeader user={user} onLogout={onLogout} />
+        <ProfileHeader user={headerUser} onLogout={onLogout} />
         <ProfileTabs active={tab} onChange={setTab} />
 
         {tab === "pledged" && (
@@ -35,7 +36,7 @@ function ProfilePage({ user, onLogout, onEditProject, onPostUpdate }) {
             error={error}
             emptyText="You haven't created a project yet."
             renderCard={(p) => (
-              <MyProjectCard project={p} onEdit={onEditProject} onPostUpdate={onPostUpdate} />
+              <MyProjectCard project={p}/>
             )}
           />
         )}

@@ -1,47 +1,67 @@
 import { apiRequest } from "./apiClient";
 
 const ENDPOINTS = {
-  pledged: "/projects/pledged/",
-  mine: "/projects/mine/",
-  create: "/projects/",
+  profile: "/api/profile/profile", // ends with a slash
+  pledged: "/api/profile/pledges", // no slash at the end
+  create: "/api/profile/createproject", // no slash at the end
 };
 
+
 function toProject(raw) {
-  const goal = raw.goal_amount ?? raw.goal ?? raw.amount_needed ?? 0;
-  const raised = raw.amount_raised ?? raw.raised ?? raw.pledged_amount ?? 0;
-  const status = raw.status || (raised >= goal && goal > 0 ? "Completed" : "Active");
+  console.log(raw);
+  
+  const goal = raw.goalAmount ?? 0;
+  const raised = raw.amountRaised ?? 0;
+  const status = raw.status || (raised >= goal && goal > 0 ? "completed" : "active");
   return {
     id: raw.id,
-    title: raw.title ?? raw.name ?? "",
-    imageUrl: raw.image_url ?? raw.image ?? "",
+    title: raw.name ?? "",
+    description: raw.description ?? "",
+    imageUrl: raw.imageUrl ?? "",
     goal,
     raised,
-    backers: raw.backers_count ?? raw.backers ?? 0,
+    backers: raw.pledgersCount ?? 0,
     deadline: raw.deadline,
-    creator: raw.creator_name ?? raw.creator ?? "",
+    creator: raw.creatorName ?? "",
     status: status.charAt(0).toUpperCase() + status.slice(1).toLowerCase(),
   };
 }
 
-const toList = (data) => (Array.isArray(data) ? data : data?.results || []);
-export async function getPledgedProjects() {
-  return toList(await apiRequest(ENDPOINTS.pledged)).map(toProject);
+// Both profile endpoints wrap the list: { ..., projects: [...] }
+const toList = (data) => data?.projects || [];
+
+// get Name, email and the projects the user created.
+export async function getProfile() {
+  const data = await apiRequest(ENDPOINTS.profile);
+  return {
+    name: data?.name ?? "",
+    email: data?.email ?? "",
+    projects: toList(data).map(toProject),
+  };
 }
 
 export async function getMyProjects() {
-  return toList(await apiRequest(ENDPOINTS.mine)).map(toProject);
+  return (await getProfile()).projects;
+}
+
+export async function getPledgedProjects() {
+  const data = await apiRequest(ENDPOINTS.pledged);
+  return {
+    name: data?.name ?? "",
+    email: data?.email ?? "",
+    projects: toList(data).map(toProject),
+  };
 }
 
 export async function createProject(form) {
-  console.log(form);
   const created = await apiRequest(ENDPOINTS.create, {
     method: "POST",
     body: {
-      title: form.name.trim(),
-      goal_amount: Number(form.amount),
-      deadline: form.deadline,
-      image_url: form.imageUrl.trim(),
+      name: form.name.trim(),
       description: form.description.trim(),
+      goalAmount: Number(form.amount),
+      deadline: form.deadline,
+      imageUrl: form.imageUrl.trim(),
     },
   });
   return toProject(created);
