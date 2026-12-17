@@ -1,14 +1,12 @@
 import { apiFetch } from "../../../lib/api";
 
 export async function getProjects() {
-    const projects = await apiFetch("/api/projects/", {
-        method: "GET",
-        skipAuthRedirect: true,
-    });
+  const data = await apiFetch("/api/projects/", { skipAuthRedirect: true });
 
-    if (!Array.isArray(projects)) {
-        throw new Error("Invalid projects response.");
-    }
-
-    return projects;
+  // Accept both shapes: a plain list, or { projects: [...] }
+  const projects = Array.isArray(data) ? data : data?.projects;
+  if (!Array.isArray(projects)) {
+    throw new Error("Invalid projects response.");
+  }
+  return projects;
 }
