@@ -1,5 +1,9 @@
+import { Link, useParams } from "react-router-dom";
 
 export default function FundingPanel({ project }) {
+  const { projectId } = useParams();
+  const id = project.id ?? projectId;
+
   const amountRaised = Number(project.amountRaised || 0);
   const goalAmount = Number(project.goalAmount || 0);
 
@@ -21,12 +25,12 @@ export default function FundingPanel({ project }) {
 
         <div className="mt-5 h-2.5 overflow-hidden rounded-full bg-gray-100">
           <div
-            className="h-full rounded-full bg-primary transition-all"
+            className="h-full rounded-full bg-green-700 transition-all"
             style={{ width: `${progress}%` }}
           />
         </div>
 
-        <p className="mt-2 text-right text-xs font-semibold text-primary">
+        <p className="mt-2 text-right text-xs font-semibold text-green-700">
           {progress.toFixed(0)}% funded
         </p>
 
@@ -46,23 +50,22 @@ export default function FundingPanel({ project }) {
           </div>
         </div>
 
-        <div className="mt-6 rounded-xl border border-dashed border-gray-300 bg-gray-50 p-5">
+        <div className="mt-6 rounded-xl border border-green-100 bg-green-50 p-5">
           <h3 className="font-semibold text-gray-900">
             Support this project
           </h3>
 
-          <p className="mt-2 text-sm leading-6 text-gray-500">
-            The pledge form and M-Pesa payment process will be integrated
-            with the payments feature.
+          <p className="mt-2 text-sm leading-6 text-gray-600">
+            Pledge securely with M-Pesa. You will be asked to sign in if you
+            haven't already.
           </p>
 
-          <button
-            type="button"
-            disabled
-            className="mt-5 w-full cursor-not-allowed rounded-lg bg-gray-300 px-5 py-3 text-sm font-semibold text-gray-600"
+          <Link
+            to={`/payments/${encodeURIComponent(id)}`}
+            className="mt-5 inline-flex w-full items-center justify-center rounded-lg bg-green-700 px-5 py-3 text-sm font-semibold text-white shadow-sm hover:bg-green-800"
           >
-            Pledge integration pending
-          </button>
+            Back this project
+          </Link>
         </div>
       </div>
 

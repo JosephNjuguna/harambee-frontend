@@ -76,7 +76,7 @@ export default function AppRoutes() {
         }
       />
       <Route
-        path="/project-detail/*"
+        path="/project-detail/:projectId"
         element={
           <Page>
             <ProjectDetailPage />
@@ -94,7 +94,7 @@ export default function AppRoutes() {
         }
       />
       <Route
-        path="/payments/*"
+        path="/payments/:projectId/*"
         element={
           <ProtectedRoute>
             <Page>

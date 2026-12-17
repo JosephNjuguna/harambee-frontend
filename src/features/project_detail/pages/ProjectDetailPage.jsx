@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
 
@@ -6,23 +5,22 @@ import ProjectHeader from "../components/ProjectHeader";
 import ProjectTabs from "../components/ProjectTabs";
 import ProjectAbout from "../components/ProjectAbout";
 import CommentsSection from "../components/CommentsSection";
-import ProjectUpdates from "../components/ProjectUpdates";
 import FundingPanel from "../components/FundingPanel";
 
 import useProject from "../hooks/useProject";
 import useComments from "../hooks/useComments";
-import useProjectUpdates from "../hooks/useProjectUpdates";
+import useAuthStatus from "../hooks/useAuthStatus";
+
+import Navbar from "../../../components/Navbar";
 
 export default function ProjectDetailPage() {
   const { projectId } = useParams();
-  const id = projectId || "1";
+  const id = projectId;
 
   const [activeTab, setActiveTab] = useState("about");
   const [newComment, setNewComment] = useState("");
 
-  // Temporary until Brovince's AuthContext is integrated.
-  const isSignedIn = false;
-  const authToken = null;
+  const { isSignedIn } = useAuthStatus();
 
   const {
     project,
@@ -38,19 +36,13 @@ export default function ProjectDetailPage() {
     addComment,
   } = useComments(id);
 
-  const {
-    updates,
-    loading: updatesLoading,
-    error: updatesError,
-  } = useProjectUpdates(id);
-
   const handleCommentSubmit = async (event) => {
     event.preventDefault();
 
-    if (!newComment.trim()) return;
+    if (!isSignedIn || !newComment.trim()) return;
 
     try {
-      await addComment(newComment, authToken);
+      await addComment(newComment); // token is read by apiClient itself
       setNewComment("");
     } catch {
       // The hook exposes the error for display.
@@ -88,15 +80,14 @@ export default function ProjectDetailPage() {
 
   return (
     <main className="min-h-screen bg-gray-50">
+      <Navbar />
       <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
         <nav className="mb-6 text-sm text-gray-500">
           <Link to="/projects" className="hover:text-primary">
             Projects
           </Link>
           <span className="mx-2">/</span>
-          <span className="font-medium text-gray-800">
-            {project.name}
-          </span>
+          <span className="font-medium text-gray-800">{project.name}</span>
         </nav>
 
         <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-3">
@@ -108,13 +99,10 @@ export default function ProjectDetailPage() {
                 activeTab={activeTab}
                 setActiveTab={setActiveTab}
                 commentsCount={comments.length}
-                updatesCount={updates.length}
               />
 
               <div className="p-6 sm:p-8">
-                {activeTab === "about" && (
-                  <ProjectAbout project={project} />
-                )}
+                {activeTab === "about" && <ProjectAbout project={project} />}
 
                 {activeTab === "comments" && (
                   <>
@@ -136,24 +124,6 @@ export default function ProjectDetailPage() {
                     {commentsError && (
                       <p className="mt-4 text-sm text-red-600">
                         {commentsError}
-                      </p>
-                    )}
-                  </>
-                )}
-
-                {activeTab === "updates" && (
-                  <>
-                    {updatesLoading ? (
-                      <p className="text-sm text-gray-500">
-                        Loading project updates...
-                      </p>
-                    ) : (
-                      <ProjectUpdates updates={updates} />
-                    )}
-
-                    {updatesError && (
-                      <p className="mt-4 text-sm text-red-600">
-                        {updatesError}
                       </p>
                     )}
                   </>

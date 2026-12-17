@@ -1,11 +1,10 @@
 
-const tabs = ["about", "comments", "updates"];
+const tabs = ["about", "comments"];
 
 export default function ProjectTabs({
   activeTab,
   setActiveTab,
   commentsCount,
-  updatesCount,
 }) {
   return (
     <div className="flex border-b border-gray-200">
@@ -22,7 +21,6 @@ export default function ProjectTabs({
         >
           {tab}
           {tab === "comments" && ` (${commentsCount})`}
-          {tab === "updates" && ` (${updatesCount})`}
         </button>
       ))}
     </div>
