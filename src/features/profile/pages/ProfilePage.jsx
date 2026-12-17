@@ -7,6 +7,7 @@ import PledgedProjectCard from "../components/PledgedProjectCard";
 import MyProjectCard from "../components/MyProjectCard";
 import CreateProjectForm from "../components/CreateProjectForm";
 import useProfileProjects from "../hooks/useProfileProjects";
+import Navbar from "../../../components/Navbar";
 
 function ProfilePage({ user, onLogout }) {
   const [tab, setTab] = useState("pledged");
@@ -16,6 +17,7 @@ function ProfilePage({ user, onLogout }) {
   return (
     <div className="profile">
       <div className="profile-container space-y-8 pt-8">
+        <Navbar />
         <ProfileHeader user={headerUser} onLogout={onLogout} />
         <ProfileTabs active={tab} onChange={setTab} />
 

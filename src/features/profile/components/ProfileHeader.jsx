@@ -8,9 +8,7 @@ function ProfileHeader({ user, onLogout }) {
           <p className="profile-muted text-sm">{user?.email}</p>
         </div>
       </div>
-      <button type="button" className="btn-outline" onClick={onLogout}>
-        Log out
-      </button>
+     
     </div>
   );
 }
