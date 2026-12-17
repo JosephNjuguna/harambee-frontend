@@ -1,4 +1,16 @@
-const API_URL = (import.meta.env.VITE_API_URL || "http://127.0.0.1:8000").replace(/\/$/, "");
+const isProd = import.meta.env.MODE === "production";
+
+// Same base URL logic as the rest of the app
+const API_URL = (
+  (isProd ? import.meta.env.VITE_ONLINE_API : import.meta.env.VITE_LOCAL_API) ||
+  "http://127.0.0.1:8000"
+).replace(/\/$/, "");
+
+// Change this one line if your backend route is different
+const INITIATE_PATH = "/pledges/initiate";
+
+export const MIN_AMOUNT = 1;
+export const MAX_AMOUNT = 250000;
 
 const getAuthHeaders = () => {
   const token = localStorage.getItem("token") || localStorage.getItem("access_token");
@@ -6,6 +18,28 @@ const getAuthHeaders = () => {
     "Content-Type": "application/json",
     ...(token ? { Authorization: `Bearer ${token}` } : {}),
   };
+};
+
+/** Keep digits only: removes -, +, e, E, ".", spaces, letters, and leading zeros. */
+export const sanitizeAmountInput = (raw) =>
+  String(raw ?? "").replace(/\D/g, "").replace(/^0+/, "").slice(0, 7);
+
+/** Returns { value, error }. value is a whole number of KES when valid. */
+export const validateAmount = (raw) => {
+  const cleaned = sanitizeAmountInput(raw);
+  if (!cleaned) return { value: null, error: "Enter the amount you want to pledge." };
+
+  const value = Number(cleaned);
+  if (!Number.isInteger(value) || value < MIN_AMOUNT) {
+    return { value: null, error: `The minimum pledge is KES ${MIN_AMOUNT}.` };
+  }
+  if (value > MAX_AMOUNT) {
+    return {
+      value: null,
+      error: `The maximum per M-Pesa payment is KES ${MAX_AMOUNT.toLocaleString("en-KE")}.`,
+    };
+  }
+  return { value, error: "" };
 };
 
 export const normalizeKenyanPhone = (raw) => {
@@ -27,12 +61,15 @@ export const formatDisplayPhone = (normalized) => {
 };
 
 export const initiatePledge = async ({ projectId, amount, phone }) => {
-  const res = await fetch(`${API_URL}/pledges/initiate`, {
+  const check = validateAmount(amount);
+  if (check.error) throw new Error(check.error); // last line of defence
+
+  const res = await fetch(`${API_URL}${INITIATE_PATH}`, {
     method: "POST",
     headers: getAuthHeaders(),
     body: JSON.stringify({
       project_id: projectId,
-      amount: Number(amount),
+      amount: check.value,
       phone,
     }),
   });

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import PaymentNavbar from "../components/PaymentNavbar";
 import MpesaFormStep from "../components/MpesaFormStep";
 import WaitingStep from "../components/WaitingStep";
@@ -9,34 +9,35 @@ import { usePledgePolling } from "../hooks/usePledgePolling";
 import {
   initiatePledge,
   normalizeKenyanPhone,
+  sanitizeAmountInput,
+  validateAmount,
 } from "../services/paymentService";
 import "../payments.css";
 
 export default function PaymentPage() {
   const location = useLocation();
   const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
+  const { projectId } = useParams();
 
   const routeState = location.state || {};
   const project = {
-    id: routeState.projectId || searchParams.get("projectId") || "1",
-    title:
-      routeState.projectTitle ||
-      searchParams.get("title") ||
-      "Community Library Van",
-    image: routeState.projectImage || searchParams.get("image") || "",
+    id: projectId,
+    title: routeState.projectTitle || "this project",
+    image: routeState.projectImage || "",
   };
-  const amount = Number(
-    routeState.amount || searchParams.get("amount") || 1000,
-  );
 
   const [step, setStep] = useState("form");
+  const [amountInput, setAmountInput] = useState("");
+  const [amountError, setAmountError] = useState("");
   const [phoneInput, setPhoneInput] = useState("");
   const [normalizedPhone, setNormalizedPhone] = useState("");
+  const [paidAmount, setPaidAmount] = useState(0);
   const [reference, setReference] = useState("");
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [isSimulated, setIsSimulated] = useState(false);
+
+  const amountValue = validateAmount(amountInput).value;
 
   const { formattedTime } = usePledgePolling({
     active: step === "waiting" && !isSimulated,
@@ -46,14 +47,24 @@ export default function PaymentPage() {
       if (data?.reference) setReference(data.reference);
       setStep("success");
     },
-    onFailed: () => {
-      setStep("failed");
-    },
+    onFailed: () => setStep("failed"),
   });
+
+  const handleAmountChange = (raw) => {
+    setAmountInput(sanitizeAmountInput(raw));
+    if (amountError) setAmountError("");
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
+    setAmountError("");
+
+    const amountCheck = validateAmount(amountInput);
+    if (amountCheck.error) {
+      setAmountError(amountCheck.error);
+      return;
+    }
 
     const validPhone = normalizeKenyanPhone(phoneInput);
     if (!validPhone) {
@@ -64,12 +75,13 @@ export default function PaymentPage() {
     }
 
     setNormalizedPhone(validPhone);
+    setPaidAmount(amountCheck.value);
     setSubmitting(true);
 
     try {
       const data = await initiatePledge({
         projectId: project.id,
-        amount,
+        amount: amountCheck.value,
         phone: validPhone,
       });
 
@@ -90,6 +102,7 @@ export default function PaymentPage() {
         err instanceof TypeError ||
         /Failed to fetch|NetworkError/i.test(err?.message || "")
       ) {
+        // Backend unreachable: preview mode so the UI can still be tested
         setReference("HRB-0042");
         setIsSimulated(true);
         setStep("waiting");
@@ -101,63 +114,72 @@ export default function PaymentPage() {
     }
   };
 
-  const handleBackToProject = () => {
-    navigate(`/project-detail/${project.id}`);
-  };
-
-  const handleViewPledges = () => {
-    navigate("/profile");
-  };
+  const handleBackToProject = () => navigate(`/project-detail/${project.id}`);
+  const handleViewPledges = () => navigate("/profile");
 
   return (
     <div className="pay-page">
       <PaymentNavbar />
 
       <main className="pay-main">
-        {step === "form" && (
-          <MpesaFormStep
-            project={project}
-            amount={amount}
-            phone={phoneInput}
-            error={error}
-            submitting={submitting}
-            onPhoneChange={(val) => {
-              setPhoneInput(val);
-              if (error) setError("");
-            }}
-            onSubmit={handleSubmit}
-          />
-        )}
+        <div className="pay-column">
+          {(step === "form" || step === "waiting") && (
+            <Link
+              to={`/project-detail/${encodeURIComponent(project.id)}`}
+              className="pay-backlink"
+            >
+              ← Back to project
+            </Link>
+          )}
 
-        {step === "waiting" && (
-          <WaitingStep
-            phone={normalizedPhone}
-            amount={amount}
-            formattedTime={formattedTime}
-            isSimulated={isSimulated}
-            onCancel={() => setStep("failed")}
-            onSimulateSuccess={() => setStep("success")}
-            onSimulateFailed={() => setStep("failed")}
-          />
-        )}
+          {step === "form" && (
+            <MpesaFormStep
+              project={project}
+              amountInput={amountInput}
+              amountValue={amountValue}
+              amountError={amountError}
+              phone={phoneInput}
+              error={error}
+              submitting={submitting}
+              onAmountChange={handleAmountChange}
+              onPhoneChange={(val) => {
+                setPhoneInput(val);
+                if (error) setError("");
+              }}
+              onSubmit={handleSubmit}
+            />
+          )}
 
-        {step === "success" && (
-          <SuccessStep
-            project={project}
-            amount={amount}
-            phone={normalizedPhone}
-            reference={reference}
-            onBackToProject={handleBackToProject}
-            onViewPledges={handleViewPledges}
-          />
-        )}
+          {step === "waiting" && (
+            <WaitingStep
+              phone={normalizedPhone}
+              amount={paidAmount}
+              formattedTime={formattedTime}
+              isSimulated={isSimulated}
+              onCancel={() => setStep("failed")}
+              onSimulateSuccess={() => setStep("success")}
+              onSimulateFailed={() => setStep("failed")}
+            />
+          )}
 
-        {step === "failed" && (
-          <FailedStep
-            onRetry={() => setStep("form")}
-            onBackToProject={handleBackToProject}
-          />
-        )}
+          {step === "success" && (
+            <SuccessStep
+              project={project}
+              amount={paidAmount}
+              phone={normalizedPhone}
+              reference={reference}
+              onBackToProject={handleBackToProject}
+              onViewPledges={handleViewPledges}
+            />
+          )}
+
+          {step === "failed" && (
+            <FailedStep
+              onRetry={() => setStep("form")}
+              onBackToProject={handleBackToProject}
+            />
+          )}
+        </div>
       </main>
     </div>
   );

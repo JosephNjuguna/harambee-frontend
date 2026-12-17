@@ -60,8 +60,9 @@ export default function FundingPanel({ project }) {
             haven't already.
           </p>
 
-          <Link
+         <Link
             to={`/payments/${encodeURIComponent(id)}`}
+            state={{ projectTitle: project.name, projectImage: project.imageUrl }}
             className="mt-5 inline-flex w-full items-center justify-center rounded-lg bg-green-700 px-5 py-3 text-sm font-semibold text-white shadow-sm hover:bg-green-800"
           >
             Back this project

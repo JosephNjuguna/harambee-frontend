@@ -340,3 +340,77 @@
     padding: 24px 18px;
   }
 }
+
+
+
+.pay-backlink {
+  display: inline-block;
+  margin-bottom: 16px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #15803d;
+  text-decoration: none;
+}
+
+.pay-backlink:hover {
+  text-decoration: underline;
+}
+
+
+.pay-main {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 32px 16px 64px;
+}
+
+.pay-column {
+  width: 100%;
+  max-width: 440px;
+  display: flex;
+  flex-direction: column;
+}
+
+.pay-column .pay-card {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+}
+
+.pay-backlink {
+  align-self: flex-start;
+  margin-bottom: 16px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #15803d;
+  text-decoration: none;
+}
+.pay-backlink:hover { text-decoration: underline; }
+
+.pay-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.pay-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.pay-chip {
+  padding: 8px 14px;
+  border: 1px solid #d1d5db;
+  border-radius: 999px;
+  background: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  color: #374151;
+  cursor: pointer;
+}
+.pay-chip:hover { border-color: #15803d; color: #15803d; }
+.pay-chip-active { background: #15803d; border-color: #15803d; color: #fff; }
+.pay-chip-active:hover { color: #fff; }
+
+.pay-btn:disabled { cursor: not-allowed; }
