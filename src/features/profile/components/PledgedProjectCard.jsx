@@ -4,7 +4,6 @@ import { daysLeftLabel, formatKES } from "../utils";
 
 function PledgedProjectCard({ project }) {
   return (
-    // NEW: the whole card is now a link to the detail page
     <Link to={`/project-detail/${project.id}`} className="block text-inherit no-underline">
       <div className="project-card">
         <ProjectImage project={project} />

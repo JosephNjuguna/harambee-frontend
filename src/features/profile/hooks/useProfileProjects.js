@@ -3,7 +3,7 @@ import { getProfile, getPledgedProjects } from "../services/projectService";
 
 export default function useProfileProjects(tab) {
   const [projects, setProjects] = useState([]);
-  const [profile, setProfile] = useState(null); // NEW: { name, email }
+  const [profile, setProfile] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
@@ -19,7 +19,7 @@ export default function useProfileProjects(tab) {
       .then((data) => {
         if (cancelled) return;
         setProjects(data.projects);
-        setProfile({ name: data.name, email: data.email }); // NEW: keep name and email
+        setProfile({ name: data.name, email: data.email });
       })
       .catch((err) => {
         if (!cancelled) setError(err.message);
@@ -33,5 +33,5 @@ export default function useProfileProjects(tab) {
     };
   }, [tab]);
 
-  return { projects, profile, loading, error }; // NEW: profile is returned
+  return { projects, profile, loading, error };
 }

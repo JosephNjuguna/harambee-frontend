@@ -41,12 +41,8 @@ export async function apiRequest(path, { method = "GET", body } = {}) {
       (data && (data.detail || data.error || data.message)) ||
       `Request failed (${res.status})`;
     const err = new Error(message);
-    err.errors = data?.errors; // FIX 3: keep per-field messages, e.g. { name: "..." }
+    err.errors = data?.errors; 
     throw err;
   }
   return data;
 }
-
-// FIX 2: removed getProfile / getPledgedProjects from this file.
-// They returned the RAW backend data (name, goalAmount...) and the hook used them by mistake.
-// The correct versions (which convert the data for the cards) live in projectService.js.
