@@ -11,7 +11,8 @@ export default function useCreateProject() {
     try {
       return await createProject(form);
     } catch (err) {
-      setError(err.message);
+      const details = err.errors ? Object.values(err.errors).join(" ") : "";
+      setError(details || err.message);
       return null;
     } finally {
       setSubmitting(false);
