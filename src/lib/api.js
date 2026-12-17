@@ -1,4 +1,9 @@
-const API_URL = import.meta.env.VITE_API_URL;
+const isProd = import.meta.env.MODE === "production";
+
+// Same variables as your other client, so both always point at the same server
+export const API_URL = (
+  (isProd ? import.meta.env.VITE_ONLINE_API : import.meta.env.VITE_LOCAL_API) || ""
+).replace(/\/$/, "");
 
 export async function apiFetch(path, options = {}) {
   const { skipAuthRedirect = false, ...fetchOptions } = options;
@@ -15,14 +20,13 @@ export async function apiFetch(path, options = {}) {
 
   if (res.status === 401 && !skipAuthRedirect) {
     localStorage.removeItem("token");
-    if (window.location.pathname !== "/auth") {
-      window.location.href = "/auth";
-    }
+    if (window.location.pathname !== "/auth") window.location.href = "/auth";
     throw new Error("Session expired. Please sign in again.");
   }
 
   if (!res.ok) {
-    throw new Error(data?.message || data?.error || "Something went wrong");
+    // "detail" is what our Django backend sends
+    throw new Error(data?.detail || data?.message || data?.error || `Request failed (${res.status})`);
   }
   return data;
 }

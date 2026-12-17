@@ -54,6 +54,11 @@ export async function getPledgedProjects() {
 }
 
 export async function createProject(form) {
+  const todayUtc = new Date().toISOString().slice(0, 10);
+  if (!form.deadline || form.deadline <= todayUtc) {
+    throw new Error("Deadline must be a future date.");
+  }
+
   const created = await apiRequest(ENDPOINTS.create, {
     method: "POST",
     body: {
