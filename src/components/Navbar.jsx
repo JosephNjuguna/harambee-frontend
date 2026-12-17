@@ -3,7 +3,7 @@ import Button from "./Button";
 import { useAuth } from "../context/AuthContext";
 
 function Navbar() {
-    const { isAuthenticated } = useAuth();
+    const { isAuthenticated, logout } = useAuth();
     const navigate = useNavigate();
 
     function handleLogout() {
