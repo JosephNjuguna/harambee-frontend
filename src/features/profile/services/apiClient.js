@@ -4,32 +4,41 @@ export const API_URL = (
   (isProd ? import.meta.env.VITE_ONLINE_API : import.meta.env.VITE_LOCAL_API) || ""
 ).replace(/\/$/, "");
 
-// The app stores the bearer token in local storage after login.
 const TOKEN_KEY = "token";
 const getToken = () => localStorage.getItem(TOKEN_KEY);
 
 export async function apiRequest(path, { method = "GET", body } = {}) {
   const token = getToken();
-  const res = await fetch(`${API_URL}${path}`, {
-    method,
-    headers: {
-      "Content-Type": "application/json",
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
-    },
-    body: body ? JSON.stringify(body) : undefined,
-  });
-  let data = null;
+  const headers = {
+    ...(body ? { "Content-Type": "application/json" } : {}),
+    ...(token ? { Authorization: `Bearer ${token}` } : {}),
+  };
+
+  let res;
   try {
-    data = await res.json();
+    res = await fetch(`${API_URL}${path}`, {
+      method,
+      headers,
+      body: body ? JSON.stringify(body) : undefined,
+    });
   } catch {
-    alert("error requesting from api")
+    throw new Error("Network error: could not reach the server.");
   }
+
+  // Tolerate empty or non-JSON bodies without alerting.
+  const data = await res.json().catch(() => null);
+
+  if (res.status === 401) {
+    localStorage.removeItem(TOKEN_KEY);
+    window.dispatchEvent(new Event("auth:logout")); // or redirect to /login
+  }
+
   if (!res.ok) {
-    const message =
-      (data && (data.detail || data.error || data.message)) ||
-      `Request failed (${res.status})`;
-    const err = new Error(message);
-    err.errors = data?.errors; 
+    const err = new Error(
+      data?.detail || data?.error || data?.message || `Request failed (${res.status})`
+    );
+    err.status = res.status;
+    err.errors = data?.errors;
     throw err;
   }
   return data;
