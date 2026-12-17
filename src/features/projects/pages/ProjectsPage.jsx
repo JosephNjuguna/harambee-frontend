@@ -12,23 +12,21 @@ import useProjects from "../hooks/useProjects";
 
 function ProjectsPage() {
     const [searchQuery, setSearchQuery] = useState("");
-    const [submittedQuery, setSubmittedQuery] = useState("");
 
     const { projects, loading, error } = useProjects();
     
     // Handle search submission
-    const handleSearch = (event) => {
+    function handleSearch(event) {
         event.preventDefault();
-        setSubmittedQuery(searchQuery.trim());
     };
     
     // Search projects by name or description
     const filteredProjects = projects.filter((project) => {
-        const query = submittedQuery.toLowerCase();
+        const query = searchQuery.trim().toLowerCase();
 
         return (
-            project.name.toLowerCase().includes(query) ||
-            project.description.toLowerCase().includes(query)
+            (project.name || "").toLowerCase().includes(query) ||
+            (project.description || "").toLowerCase().includes(query)
         );
     });
 
@@ -57,7 +55,7 @@ function ProjectsPage() {
                     className="flex items-center gap-2 mt-4 max-w-xl"
                 >
                     <Input
-                        type="search"
+                        type="text"
                         value={searchQuery}
                         onChange={(event) =>
                             setSearchQuery(event.target.value)

@@ -1,54 +1,63 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
-import { formatCurrency } from "../features/projects/utils/formatCurrency.js";
-import { getDaysLeft } from "../features/projects/utils/projectUtils.js";
+
+import { formatCurrency } from "../features/projects/utils/formatCurrency";
+import { getDaysLeft } from "../features/projects/utils/projectUtils";
 
 function ProjectCard({ project }) {
+    const [imageError, setImageError] = useState(false);
+
     const daysLeft = getDaysLeft(project.deadline);
 
     return (
         <Link
             to={`/project-detail/${project.id}`}
-            className="block bg-white border border-gray-200
-                rounded-lg overflow-hidden
-                hover:shadow-md transition-shadow duration-200
-                focus-visible:outline-2 focus-visible:outline-[#10765D]"
+            className="block overflow-hidden rounded-xl border border-gray-200 bg-white transition hover:shadow-md"
         >
-            {/* Project image */}
             <div
-                className="aspect-[2.25/1] flex items-center
-                    justify-center overflow-hidden"
+                className="flex h-44 items-center justify-center overflow-hidden"
                 style={{
-                    backgroundColor: project.placeholderColor || "#E5E7EB",
+                    backgroundColor:project.placeholderColor || "#CFE5DD",
                 }}
             >
-                {project.imageUrl ? (
+                {project.imageUrl && !imageError ? (
                     <img
                         src={project.imageUrl}
                         alt={project.name}
-                        className="w-full h-full object-over"
                         loading="lazy"
+                        onError={() => setImageError(true)}
+                        className="h-full w-full object-cover"
                     />
                 ) : (
-                    <span className="text-xs text-gray-600">
+                    <span className="text-sm text-gray-500">
                         Project image
                     </span>
                 )}
             </div>
 
-            {/* Project information */}
-            <div className="p-3">
-                <h3 className="text-sm font-semibold text-[#202622]">
+            <div className="p-4">
+                <h3 className="font-semibold text-[#202622]">
                     {project.name}
                 </h3>
 
-                <p className="mt-1 text-xs text-gray-600">
+                <p className="mt-1 text-sm text-gray-500">
                     by {project.creatorName}
                 </p>
 
-                <p className="mt-1 text-xs text-gray-600">
-                    KES {formatCurrency(project.amountRaised)} of {" "}
-                    {formatCurrency(project.goalAmount)} ·{" "}
-                    {daysLeft} {daysLeft === 1 ? "day" : "days"} left
+                <p className="mt-4 text-sm">
+                    <span className="font-semibold text-[#10765D]">
+                        KES {formatCurrency(project.amountRaised)}
+                    </span>
+
+                    <span className="text-gray-500">
+                        {" "}of KES {formatCurrency(project.goalAmount)}
+                    </span>
+                </p>
+
+                <p className="mt-2 text-sm text-gray-500">
+                    {daysLeft > 0
+                        ? `${daysLeft} ${daysLeft === 1 ? "day" : "days"} left`
+                        : "Deadline reached"}
                 </p>
             </div>
         </Link>

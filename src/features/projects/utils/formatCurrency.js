@@ -1,5 +1,5 @@
 export function formatCurrency(amount) {
-    return Number(amount).toLocaleString("en-KE", {
+    return Number(amount ?? 0).toLocaleString("en-KE", {
         maximumFractionDigits: 2,
     });
 }
