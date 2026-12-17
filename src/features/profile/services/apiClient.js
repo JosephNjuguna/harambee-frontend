@@ -8,17 +8,6 @@ export const API_URL = (
 const TOKEN_KEY = "token";
 const getToken = () => localStorage.getItem(TOKEN_KEY);
 
-// ===== TEST-AUTH START (delete this whole block when bearer tokens work) =====
-const TEST_EMAIL_KEY = "testEmail";
-const DEFAULT_TEST_EMAIL = import.meta.env.VITE_TEST_EMAIL || "amina.wanjiru@example.com";
-const getTestHeaders = () => {
-  if (isProd) return {};
-  const email = localStorage.getItem(TEST_EMAIL_KEY) || DEFAULT_TEST_EMAIL;
-  const name = localStorage.getItem("testName");
-  return { "X-User-Email": email, ...(name ? { "X-User-Name": name } : {}) };
-};
-// ===== TEST-AUTH END =====
-
 export async function apiRequest(path, { method = "GET", body } = {}) {
   const token = getToken();
   const res = await fetch(`${API_URL}${path}`, {
@@ -26,7 +15,6 @@ export async function apiRequest(path, { method = "GET", body } = {}) {
     headers: {
       "Content-Type": "application/json",
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      ...getTestHeaders(), // TEST-AUTH (delete this line)
     },
     body: body ? JSON.stringify(body) : undefined,
   });
