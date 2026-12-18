@@ -3,7 +3,6 @@ import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import PaymentNavbar from "../components/PaymentNavbar";
 import MpesaFormStep from "../components/MpesaFormStep";
 import WaitingStep from "../components/WaitingStep";
-import SuccessStep from "../components/SuccessStep";
 import FailedStep from "../components/FailedStep";
 import { usePledgePolling } from "../hooks/usePledgePolling";
 import {
@@ -45,7 +44,9 @@ export default function PaymentPage() {
     isSimulated,
     onSuccess: (data) => {
       if (data?.reference) setReference(data.reference);
-      setStep("success");
+      navigate(`/project-detail/${encodeURIComponent(project.id)}`, {
+        state: { pledgeSuccess: true },
+      });
     },
     onFailed: () => setStep("failed"),
   });
@@ -115,7 +116,6 @@ export default function PaymentPage() {
   };
 
   const handleBackToProject = () => navigate(`/project-detail/${project.id}`);
-  const handleViewPledges = () => navigate("/profile");
 
   return (
     <div className="pay-page">
@@ -159,17 +159,6 @@ export default function PaymentPage() {
               onCancel={() => setStep("failed")}
               onSimulateSuccess={() => setStep("success")}
               onSimulateFailed={() => setStep("failed")}
-            />
-          )}
-
-          {step === "success" && (
-            <SuccessStep
-              project={project}
-              amount={paidAmount}
-              phone={normalizedPhone}
-              reference={reference}
-              onBackToProject={handleBackToProject}
-              onViewPledges={handleViewPledges}
             />
           )}
 

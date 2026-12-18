@@ -7,7 +7,7 @@ const API_URL = (
 ).replace(/\/$/, "");
 
 // Change this one line if your backend route is different
-const INITIATE_PATH = "/pledges/initiate";
+const INITIATE_PATH = "/api/payments/initiate";
 
 export const MIN_AMOUNT = 1;
 export const MAX_AMOUNT = 250000;
@@ -82,7 +82,7 @@ export const initiatePledge = async ({ projectId, amount, phone }) => {
 };
 
 export const fetchPledgeStatus = async (reference) => {
-  const res = await fetch(`${API_URL}/pledges/${encodeURIComponent(reference)}/status/`, {
+  const res = await fetch(`${API_URL}/api/payments/pledges/${encodeURIComponent(reference)}/status/`, {
     method: "GET",
     headers: getAuthHeaders(),
   });

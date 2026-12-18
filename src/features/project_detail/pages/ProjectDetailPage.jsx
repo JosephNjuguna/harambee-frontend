@@ -1,11 +1,12 @@
 import { useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 
 import ProjectHeader from "../components/ProjectHeader";
 import ProjectTabs from "../components/ProjectTabs";
 import ProjectAbout from "../components/ProjectAbout";
 import CommentsSection from "../components/CommentsSection";
 import FundingPanel from "../components/FundingPanel";
+import PledgeSuccessToast from "../components/PledgeSuccessToast";
 
 import useProject from "../hooks/useProject";
 import useComments from "../hooks/useComments";
@@ -16,6 +17,12 @@ import Navbar from "../../../components/Navbar";
 export default function ProjectDetailPage() {
   const { projectId } = useParams();
   const id = projectId;
+
+  const location = useLocation();
+  const navigate = useNavigate();
+  const [showPledgeToast, setShowPledgeToast] = useState(
+    Boolean(location.state?.pledgeSuccess),
+  );
 
   const [activeTab, setActiveTab] = useState("about");
   const [newComment, setNewComment] = useState("");
@@ -80,6 +87,13 @@ export default function ProjectDetailPage() {
 
   return (
     <main className="min-h-screen bg-gray-50">
+      <PledgeSuccessToast
+        show={showPledgeToast}
+        onDone={() => {
+          setShowPledgeToast(false);
+          navigate(location.pathname, { replace: true, state: {} });
+        }}
+      />
       <Navbar />
       <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
         <nav className="mb-6 text-sm text-gray-500">
