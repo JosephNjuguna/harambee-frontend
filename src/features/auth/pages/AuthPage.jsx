@@ -15,7 +15,11 @@ export default function AuthPage() {
   const [searchParams] = useSearchParams();
   const redirectTo = safeRedirect(searchParams.get("redirect"));
 
-  const [mode, setMode] = useState("signin");
+  const [mode, setMode] = useState(
+    searchParams.get("mode") === "signup"
+      ? "signup"
+      : "signin"
+  );
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -60,7 +64,6 @@ export default function AuthPage() {
 
       <main style={s.main}>
         <div style={s.card}>
-          <span style={s.badge}>Sign in to support Community Library Van</span>
           <h1 style={s.title}>{isSignup ? "Create your account" : "Welcome back"}</h1>
           <p style={s.subtitle}>
             {isSignup ? "Join with your name, email and a password." : "Use your email and password."}
