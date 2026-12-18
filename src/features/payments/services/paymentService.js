@@ -82,7 +82,7 @@ export const initiatePledge = async ({ projectId, amount, phone }) => {
 };
 
 export const fetchPledgeStatus = async (reference) => {
-  const res = await fetch(`${API_URL}/api/payments/pledges/${encodeURIComponent(reference)}/status/`, {
+  const res = await fetch(`${API_URL}/api/payments/pledges/${encodeURIComponent(reference)}/status`, {
     method: "GET",
     headers: getAuthHeaders(),
   });
