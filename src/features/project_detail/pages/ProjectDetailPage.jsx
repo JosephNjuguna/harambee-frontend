@@ -5,11 +5,13 @@ import ProjectHeader from "../components/ProjectHeader";
 import ProjectTabs from "../components/ProjectTabs";
 import ProjectAbout from "../components/ProjectAbout";
 import CommentsSection from "../components/CommentsSection";
+import PledgersList from "../components/PledgersList";
 import FundingPanel from "../components/FundingPanel";
 import PledgeSuccessToast from "../components/PledgeSuccessToast";
 
 import useProject from "../hooks/useProject";
 import useComments from "../hooks/useComments";
+import usePledgers from "../hooks/usePledgers";
 import useAuthStatus from "../hooks/useAuthStatus";
 
 import Navbar from "../../../components/Navbar";
@@ -42,6 +44,12 @@ export default function ProjectDetailPage() {
     submitting,
     addComment,
   } = useComments(id);
+
+  const {
+    pledgers,
+    loading: pledgersLoading,
+    error: pledgersError,
+  } = usePledgers(id);
 
   const handleCommentSubmit = async (event) => {
     event.preventDefault();
@@ -113,6 +121,7 @@ export default function ProjectDetailPage() {
                 activeTab={activeTab}
                 setActiveTab={setActiveTab}
                 commentsCount={comments.length}
+                pledgersCount={pledgers.length}
               />
 
               <div className="p-6 sm:p-8">
@@ -138,6 +147,24 @@ export default function ProjectDetailPage() {
                     {commentsError && (
                       <p className="mt-4 text-sm text-red-600">
                         {commentsError}
+                      </p>
+                    )}
+                  </>
+                )}
+
+                {activeTab === "pledgers" && (
+                  <>
+                    {pledgersLoading ? (
+                      <p className="text-sm text-gray-500">
+                        Loading pledgers...
+                      </p>
+                    ) : (
+                      <PledgersList pledgers={pledgers} />
+                    )}
+
+                    {pledgersError && (
+                      <p className="mt-4 text-sm text-red-600">
+                        {pledgersError}
                       </p>
                     )}
                   </>
